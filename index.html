@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ورد التسبيح</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Tajawal', sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, #fff6f9 60%, #fff0f5 100%);
+      color: #4a353c;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .floral-corner {
+      position: fixed;
+      top: -10px;
+      width: 210px;
+      height: 210px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.9;
+    }
+    .floral-right { right: -15px; }
+    .floral-left { left: -15px; transform: scaleX(-1); }
+    .petals { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .petal {
+      position: absolute; top: -25px; opacity: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(108vh) translateX(40px) rotate(320deg); opacity: 0; }
+    }
+    .container {
+      position: relative; z-index: 2;
+      max-width: 520px; margin: 0 auto;
+      padding: 20px 14px 50px;
+    }
+    header { text-align: center; margin-bottom: 18px; }
+    .basmala {
+      display: inline-block;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid #f9c5d8;
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-family: 'Amiri', serif;
+      color: #cf4877;
+      font-size: 16px;
+    }
+    h1 {
+      font-family: 'Amiri', serif;
+      font-size: 40px;
+      margin: 8px 0 4px;
+      color: #5e2f3e;
+      text-shadow: 0 2px 12px #fff;
+    }
+    .sub { font-size: 13px; color: #8f6674; margin: 0; }
+    .tabs {
+      display: flex; gap: 6px;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid #f9c5d8;
+      border-radius: 999px; padding: 5px;
+      margin: 16px 0;
+    }
+    .tab-btn {
+      flex: 1; border: none; background: transparent;
+      padding: 9px 10px; border-radius: 999px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700; font-size: 14px;
+      color: #7a505e; cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn.active { background: #e66c96; color: #fff; box-shadow: 0 4px 12px rgba(230,108,150,0.3); }
+    .card {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid #f9c5d8;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 12px 32px -12px rgba(207,72,119,0.16);
+      margin-bottom: 14px;
+    }
+    .dhikr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      background: #fff0f5; color: #cf4877;
+      font-size: 12px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px;
+    }
+    .icon-btn {
+      border: 1px solid #f9c5d8; background: #fff;
+      width: 34px; height: 34px; border-radius: 50%;
+      color: #cf4877; font-size: 16px; cursor: pointer;
+    }
+    .dhikr-text {
+      font-family: 'Amiri', serif;
+      font-size: 30px; font-weight: 700;
+      color: #5e2f3e; text-align: center;
+      margin: 14px 0 6px; line-height: 1.5;
+    }
+    .dhikr-note { text-align: center; font-size: 12px; color: #956e7b; margin: 0 0 14px; }
+    .targets { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .t-btn {
+      border: 1px solid #f9c5d8; background: #fff; color: #ab345e;
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .t-btn.active { background: #e66c96; color: #fff; border-color: #e66c96; }
+    .ring-wrap {
+      position: relative; width: 210px; height: 210px;
+      margin: 0 auto 18px; display: flex; align-items: center; justify-content: center;
+    }
+    .ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .progress-ring { transition: stroke-dashoffset 0.3s ease; }
+    .count-btn {
+      position: relative; z-index: 2;
+      width: 170px; height: 170px; border-radius: 50%;
+      border: none; cursor: pointer;
+      background: radial-gradient(circle at 30% 25%, #fff 0%, #fff4f8 58%, #fde2ec 100%);
+      box-shadow: 0 16px 34px -10px rgba(230,108,150,0.35), inset 0 5px 14px #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .count-btn:active { transform: scale(0.94); }
+    .count-num { font-size: 58px; font-weight: 800; color: #6e3b4b; line-height: 1; }
+    .count-sub { font-size: 12px; color: #e66c96; margin-bottom: 4px; }
+    .count-target { font-size: 12px; color: #be8e6f; font-weight: 700; margin-top: 6px; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 14px; }
+    .mini-box { background: #fff8fa; border: 1px solid #fde2ec; border-radius: 16px; padding: 8px 4px; }
+    .mini-box small { display: block; font-size: 11px; color: #956e7b; }
+    .mini-box strong { font-size: 18px; color: #cf4877; }
+    .actions { display: flex; justify-content: center; gap: 10px; }
+    .pill-btn {
+      border: 1px solid #f9c5d8; background: #fff; color: #6e3b4b;
+      padding: 8px 18px; border-radius: 999px; font-family: 'Tajawal', sans-serif;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .voice-btn {
+      width: 100%; border: none; border-radius: 999px;
+      padding: 14px 20px; font-family: 'Tajawal', sans-serif;
+      font-size: 16px; font-weight: 800; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #e66c96, #cf4877);
+      box-shadow: 0 10px 24px -8px rgba(207,72,119,0.45);
+      transition: 0.2s;
+    }
+    .voice-btn.listening { animation: pulse 1.5s infinite; background: linear-gradient(135deg, #cf4877, #ab345e); }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(230,108,150,0.55); }
+      50% { box-shadow: 0 0 0 14px rgba(230,108,150,0); }
+    }
+    .voice-modes { display: flex; gap: 6px; margin-bottom: 10px; justify-content: center; }
+    .vmode {
+      border: 1px solid #f9c5d8; background: #fff; color: #8f6674;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .vmode.active { background: #fff0f5; color: #cf4877; border-color: #e66c96; }
+    .vstatus { text-align: center; font-size: 12px; color: #8f6674; margin-top: 10px; }
+    .transcript {
+      margin-top: 8px; padding: 6px 14px; border-radius: 999px;
+      background: #fff8fa; border: 1px solid #fde2ec;
+      text-align: center; font-family: 'Amiri', serif; font-size: 16px; color: #5e2f3e;
+    }
+    .sens-row { display: none; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #7a505e; }
+    .sens-row input { flex: 1; accent-color: #e66c96; }
+    .search-inp {
+      width: 100%; padding: 10px 14px; border-radius: 999px;
+      border: 1px solid #f9c5d8; background: #fff8fa;
+      font-family: 'Tajawal', sans-serif; font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    .cat-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .lib-item {
+      background: #fff; border: 1px solid #fde2ec; border-radius: 20px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .lib-text { font-family: 'Amiri', serif; font-size: 21px; font-weight: 700; color: #5e2f3e; margin: 6px 0 4px; }
+    .lib-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: #8f6674; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #5e2f3e; color: #fff; padding: 9px 20px;
+      border-radius: 999px; font-size: 13px; z-index: 99; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <svg class="floral-corner floral-right" viewBox="0 0 200 200" fill="none">
+    <circle cx="145" cy="52" r="32" fill="#fde2ec"/>
+    <circle cx="145" cy="52" r="21" fill="#f9c5d8"/>
+    <circle cx="145" cy="52" r="11" fill="#f29ab9"/>
+    <circle cx="102" cy="34" r="18" fill="#fff0f5"/>
+    <circle cx="102" cy="34" r="11" fill="#f9c5d8"/>
+    <circle cx="170" cy="98" r="20" fill="#fde2ec"/>
+    <circle cx="170" cy="98" r="12" fill="#f4a8c3"/>
+    <ellipse cx="118" cy="72" rx="14" ry="7" transform="rotate(-35 118 72)" fill="#dce8de"/>
+    <ellipse cx="152" cy="128" rx="14" ry="7" transform="rotate(55 152 128)" fill="#dce8de"/>
+    <ellipse cx="78" cy="22" rx="12" ry="6" transform="rotate(-15 78 22)" fill="#dce8de"/>
+  </svg>
+  <svg class="floral-corner floral-left" viewBox="0 0 200 200" fill="none">
+    <circle cx="145" cy="52" r="32" fill="#fde2ec"/>
+    <circle cx="145" cy="52" r="21" fill="#f9c5d8"/>
+    <circle cx="145" cy="52" r="11" fill="#f29ab9"/>
+    <circle cx="102" cy="34" r="18" fill="#fff0f5"/>
+    <circle cx="102" cy="34" r="11" fill="#f9c5d8"/>
+    <circle cx="170" cy="98" r="20" fill="#fde2ec"/>
+    <circle cx="170" cy="98" r="12" fill="#f4a8c3"/>
+    <ellipse cx="118" cy="72" rx="14" ry="7" transform="rotate(-35 118 72)" fill="#dce8de"/>
+    <ellipse cx="152" cy="128" rx="14" ry="7" transform="rotate(55 152 128)" fill="#dce8de"/>
+    <ellipse cx="78" cy="22" rx="12" ry="6" transform="rotate(-15 78 22)" fill="#dce8de"/>
+  </svg>
+  <div id="petals" class="petals"></div>
+
+  <div class="container">
+    <header>
+      <div class="basmala">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+      <h1>ورد التسبيح</h1>
+      <p class="sub">سبّحي باللمس أو بالصوت وتُحسب كل تسبيحة فوراً</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('counter', this)">المسبحة</button>
+      <button class="tab-btn" onclick="switchTab('library', this)">الأذكار (<span id="libCount">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('stats', this)">إنجازاتي</button>
+    </div>
+
+    <div id="tab-counter">
+      <div class="card">
+        <div class="dhikr-head">
+          <button class="icon-btn" onclick="moveDhikr(-1)">›</button>
+          <span class="badge" id="activeCat">تسابيح أساسية</span>
+          <button class="icon-btn" onclick="moveDhikr(1)">‹</button>
+        </div>
+
+        <div class="dhikr-text" id="activeText">سُبْحَانَ اللَّهِ</div>
+        <p class="dhikr-note" id="activeNote"></p>
+
+        <div class="targets">
+          <button class="t-btn active" data-t="33" onclick="setTarget(33)">33</button>
+          <button class="t-btn" data-t="99" onclick="setTarget(99)">99</button>
+          <button class="t-btn" data-t="100" onclick="setTarget(100)">100</button>
+          <button class="t-btn" data-t="1000" onclick="setTarget(1000)">1000</button>
+          <button class="t-btn" data-t="0" onclick="setTarget(0)">مفتوح</button>
+        </div>
+
+        <div class="ring-wrap">
+          <svg viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="98" fill="none" stroke="#fce8ef" stroke-width="10"/>
+            <circle id="ring" class="progress-ring" cx="110" cy="110" r="98" fill="none"
+              stroke="#e66c96" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="615.75" stroke-dashoffset="615.75"/>
+          </svg>
+          <button class="count-btn" onclick="increment()">
+            <span class="count-sub">اضغطي أو تحدّثي</span>
+            <span class="count-num" id="countNum">0</span>
+            <span class="count-target" id="countTarget">من 33</span>
+          </button>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-box"><small>الأدوار</small><strong id="roundNum">0</strong></div>
+          <div class="mini-box"><small>هذا الذكر اليوم</small><strong id="thisToday">0</strong></div>
+          <div class="mini-box"><small>إجمالي اليوم</small><strong id="allToday">0</strong></div>
+        </div>
+
+        <div class="actions">
+          <button class="pill-btn" onclick="undo()">تراجع</button>
+          <button class="pill-btn" onclick="resetCur()">تصفير</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="voice-modes">
+          <button class="vmode active" id="vmSpeech" onclick="setVoiceMode('speech')">ذكي بالكلمات</button>
+          <button class="vmode" id="vmVolume" onclick="setVoiceMode('volume')">فوري بنبرة الصوت</button>
+        </div>
+        <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤 ابدئي التسجيل الصوتي</button>
+        <div class="vstatus" id="vstatus">اضغطي واسمحي للمتصفح بالمايكروفون لبدء العدّ الصوتي</div>
+        <div class="transcript hidden" id="transcriptBox">سمعت: <span id="transcriptText"></span></div>
+        <div class="sens-row" id="sensRow">
+          <span>حساسية الصوت:</span>
+          <input type="range" id="sensSlider" min="15" max="75" value="32" oninput="document.getElementById('sensVal').textContent=this.value" />
+          <strong id="sensVal">32</strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-library" class="hidden">
+      <div class="card">
+        <input class="search-inp" type="text" placeholder="ابحثي عن تسبيح أو ذكر..." oninput="renderLibrary(this.value)" />
+        <div class="cat-bar" id="catBar"></div>
+        <div id="libList"></div>
+      </div>
+    </div>
+
+    <div id="tab-stats" class="hidden">
+      <div class="card">
+        <div class="mini-stats">
+          <div class="mini-box"><small>اليوم</small><strong id="sToday">0</strong></div>
+          <div class="mini-box"><small>الأدوار</small><strong id="sRounds">0</strong></div>
+          <div class="mini-box"><small>الإجمالي</small><strong id="sAll">0</strong></div>
+        </div>
+        <div id="statsList"></div>
+        <div style="text-align:center;margin-top:12px;">
+          <button class="pill-btn" onclick="resetStats()">تصفير سجل اليوم</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const ADHKAR = [
+      { id: '1', text: 'سُبْحَانَ اللَّهِ', note: 'تنزيه لله تعالى عن كل نقص', cat: 'تسابيح أساسية', target: 33, kw: ['سبحان الله', 'سبحان'] },
+      { id: '2', text: 'الْحَمْدُ لِلَّهِ', note: 'تملأ الميزان وتزيد النعم', cat: 'تسابيح أساسية', target: 33, kw: ['الحمد لله', 'الحمدلله'] },
+      { id: '3', text: 'اللَّهُ أَكْبَرُ', note: 'تعظيم لله فوق كل شيء', cat: 'تسابيح أساسية', target: 34, kw: ['الله اكبر', 'اكبر'] },
+      { id: '4', text: 'لَا إِلَهَ إِلَّا اللَّهُ', note: 'أفضل الذكر وتجديد للإيمان', cat: 'تسابيح أساسية', target: 100, kw: ['لا اله الا الله'] },
+      { id: '5', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', note: 'حُطّت خطاياه وإن كانت مثل زبد البحر', cat: 'تسابيح أساسية', target: 100, kw: ['سبحان الله وبحمده', 'وبحمده'] },
+      { id: '6', text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', note: 'كلمتان حبيبتان إلى الرحمن', cat: 'تسابيح أساسية', target: 33, kw: ['سبحان الله العظيم'] },
+      { id: '7', text: 'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', note: 'الباقيات الصالحات', cat: 'تسابيح أساسية', target: 33, kw: ['والحمد لله ولا اله الا الله'] },
+      { id: '8', text: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', note: 'كنز من كنوز الجنة', cat: 'تسابيح أساسية', target: 33, kw: ['لا حول ولا قوه الا بالله'] },
+      { id: '9', text: 'أَسْتَغْفِرُ اللَّهَ', note: 'راحة للقلب ومفتاح للفرج', cat: 'استغفار', target: 100, kw: ['استغفر الله', 'استغفر'] },
+      { id: '10', text: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', note: 'من لزم الاستغفار جعل الله له مخرجاً', cat: 'استغفار', target: 100, kw: ['استغفر الله العظيم', 'واتوب اليه'] },
+      { id: '11', text: 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ', note: 'كان النبي ﷺ يقولها مائة مرة', cat: 'استغفار', target: 100, kw: ['رب اغفر لي'] },
+      { id: '12', text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ', note: 'من صلى عليه مرة صلى الله عليه عشراً', cat: 'الصلاة على النبي', target: 100, kw: ['اللهم صل على محمد', 'صل على محمد', 'صلى الله عليه وسلم'] },
+      { id: '13', text: 'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ', note: 'صلاة خفيفة مباركة', cat: 'الصلاة على النبي', target: 100, kw: ['صلى الله عليه وسلم'] },
+      { id: '14', text: 'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ', note: 'دعوة ذي النون للفرج', cat: 'أدعية وأذكار', target: 33, kw: ['لا اله الا انت سبحانك'] },
+      { id: '15', text: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', note: 'توكّل على الله وطمأنينة', cat: 'أدعية وأذكار', target: 33, kw: ['حسبنا الله', 'حسبي الله'] },
+      { id: '16', text: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ', note: 'لتيسير الأمور والسكينة', cat: 'أدعية وأذكار', target: 33, kw: ['يا حي يا قيوم'] },
+      { id: '17', text: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', note: 'الدعاء الجامع للعفو', cat: 'أدعية وأذكار', target: 33, kw: ['اللهم انك عفو'] },
+      { id: '18', text: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا', note: 'كان حقاً على الله أن يرضيه', cat: 'أدعية وأذكار', target: 3, kw: ['رضيت بالله ربا'] },
+      { id: '19', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', note: 'عدل عشر رقاب', cat: 'أدعية وأذكار', target: 10, kw: ['وحده لا شريك له'] },
+      { id: '20', text: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', note: 'دعاء الثبات', cat: 'أدعية وأذكار', target: 33, kw: ['يا مقلب القلوب'] }
+    ];
+
+    let state = { activeId: '1', counts: {}, today: {}, rounds: {}, targets: {}, allTime: 0 };
+    try {
+      const saved = JSON.parse(localStorage.getItem('tasbeeh_wardi_v2'));
+      if (saved) state = Object.assign(state, saved);
+    } catch (e) {}
+    const save = () => { try { localStorage.setItem('tasbeeh_wardi_v2', JSON.stringify(state)); } catch (e) {} };
+
+    let selCat = 'الكل', voiceMode = 'speech', isListening = false;
+    let recognition = null, audioCtx = null, micStream = null, analyser = null, rafId = null;
+    let lastCountTime = 0;
+
+    function normAr(s) {
+      return (s || '').replace(/[\u0617-\u061A\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+    }
+
+    function cur() { return ADHKAR.find(a => a.id === state.activeId) || ADHKAR[0]; }
+    function curTarget(d) { return state.targets[d.id] !== undefined ? state.targets[d.id] : d.target; }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function beep(done) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = done ? 660 : 520;
+        g.gain.setValueAtTime(0.05, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (done ? 0.4 : 0.08));
+        o.start(); o.stop(ctx.currentTime + (done ? 0.42 : 0.09));
+      } catch (e) {}
+    }
+
+    function renderCounter() {
+      const d = cur(), t = curTarget(d), c = state.counts[d.id] || 0;
+      const totalToday = Object.values(state.today).reduce((a, b) => a + b, 0);
+      document.getElementById('libCount').textContent = ADHKAR.length;
+      document.getElementById('activeCat').textContent = d.cat;
+      document.getElementById('activeText').textContent = d.text;
+      document.getElementById('activeNote').textContent = d.note;
+      document.getElementById('countNum').textContent = c;
+      document.getElementById('countTarget').textContent = t > 0 ? 'من ' + t : 'مفتوح';
+      document.getElementById('roundNum').textContent = state.rounds[d.id] || 0;
+      document.getElementById('thisToday').textContent = state.today[d.id] || 0;
+      document.getElementById('allToday').textContent = totalToday;
+
+      const circ = 615.75, pct = t > 0 ? Math.min(1, c / t) : ((c % 33) / 33);
+      document.getElementById('ring').style.strokeDashoffset = circ * (1 - pct);
+      document.querySelectorAll('.t-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.t) === t));
+    }
+
+    function increment(id) {
+      const d = ADHKAR.find(a => a.id === id) || cur(), t = curTarget(d);
+      state.counts[d.id] = (state.counts[d.id] || 0) + 1;
+      state.today[d.id] = (state.today[d.id] || 0) + 1;
+      state.allTime = (state.allTime || 0) + 1;
+
+      if (t > 0 && state.counts[d.id] >= t) {
+        state.rounds[d.id] = (state.rounds[d.id] || 0) + 1;
+        state.counts[d.id] = 0;
+        beep(true);
+        if (window.confetti) confetti({ particleCount: 55, spread: 70, colors: ['#f9c5d8','#e66c96','#fff','#d9b092'] });
+        toast('ما شاء الله! أتممتِ ' + t);
+      } else {
+        beep(false);
+      }
+      save(); renderCounter();
+    }
+
+    function undo() {
+      const d = cur();
+      if ((state.counts[d.id] || 0) > 0) state.counts[d.id]--;
+      if ((state.today[d.id] || 0) > 0) { state.today[d.id]--; state.allTime = Math.max(0, state.allTime - 1); }
+      save(); renderCounter();
+    }
+
+    function resetCur() { state.counts[cur().id] = 0; save(); renderCounter(); }
+    function setTarget(t) { state.targets[cur().id] = t; save(); renderCounter(); }
+    function moveDhikr(dir) {
+      const i = ADHKAR.findIndex(a => a.id === state.activeId);
+      state.activeId = ADHKAR[(i + dir + ADHKAR.length) % ADHKAR.length].id;
+      save(); renderCounter();
+    }
+
+    function switchTab(name, btn) {
+      ['counter','library','stats'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (name === 'library') renderLibrary('');
+      if (name === 'stats') renderStats();
+    }
+
+    function renderLibrary(q) {
+      const cats = ['الكل','تسابيح أساسية','استغفار','الصلاة على النبي','أدعية وأذكار'];
+      document.getElementById('catBar').innerHTML = cats.map(c =>
+        `<button class="t-btn ${selCat===c?'active':''}" onclick="selCat='${c}';renderLibrary(document.querySelector('.search-inp').value)">${c}</button>`
+      ).join('');
+      const nq = normAr(q);
+      const list = ADHKAR.filter(a => (selCat === 'الكل' || a.cat === selCat) && (!nq || normAr(a.text + a.note).includes(nq)));
+      document.getElementById('libList').innerHTML = list.map(a => `
+        <div class="lib-item">
+          <span class="badge">${a.cat}</span>
+          <div class="lib-text">${a.text}</div>
+          <div class="lib-foot">
+            <span>اليوم: <strong>${state.today[a.id]||0}</strong></span>
+            <button class="t-btn active" onclick="state.activeId='${a.id}';save();switchTab('counter',document.querySelector('.tab-btn'));renderCounter()">ابدئي به</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStats() {
+      const totalToday = Object.values(state.today).reduce((a, b) => a + b, 0);
+      const totalRounds = Object.values(state.rounds).reduce((a, b) => a + b, 0);
+      document.getElementById('sToday').textContent = totalToday;
+      document.getElementById('sRounds').textContent = totalRounds;
+      document.getElementById('sAll').textContent = state.allTime;
+      const items = Object.entries(state.today).filter(([,v]) => v > 0)
+        .map(([id, v]) => ({ d: ADHKAR.find(a => a.id === id), v })).filter(x => x.d)
+        .sort((a, b) => b.v - a.v);
+      document.getElementById('statsList').innerHTML = items.length
+        ? items.map(x => `<div class="lib-item" style="display:flex;justify-content:space-between;align-items:center;"><span style="font-family:'Amiri',serif;font-weight:700;">${x.d.text}</span><strong style="color:#cf4877;">${x.v}</strong></div>`).join('')
+        : '<p class="vstatus">لسه مفيش تسبيحات اليوم</p>';
+    }
+
+    function resetStats() { state.today = {}; state.rounds = {}; save(); renderStats(); renderCounter(); }
+
+    function setVoiceMode(m) {
+      if (isListening) stopVoice();
+      voiceMode = m;
+      document.getElementById('vmSpeech').classList.toggle('active', m === 'speech');
+      document.getElementById('vmVolume').classList.toggle('active', m === 'volume');
+      document.getElementById('sensRow').style.display = m === 'volume' ? 'flex' : 'none';
+      document.getElementById('transcriptBox').classList.add('hidden');
+    }
+
+    function toggleVoice() { if (isListening) stopVoice(); else (voiceMode === 'speech' ? startSpeech() : startVolume()); }
+
+    function setVoiceUI(on, msg) {
+      isListening = on;
+      const btn = document.getElementById('voiceBtn');
+      btn.classList.toggle('listening', on);
+      btn.textContent = on ? '⏹ جاري الاستماع... اضغطي للإيقاف' : '🎤 ابدئي التسجيل الصوتي';
+      if (msg) document.getElementById('vstatus').textContent = msg;
+    }
+
+    function startSpeech() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('متصفحك مش داعم التعرّف بالكلمات، تم التحويل لنبرة الصوت'); setVoiceMode('volume'); startVolume(); return; }
+      recognition = new SR();
+      recognition.lang = 'ar-EG';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.onstart = () => {
+        setVoiceUI(true, 'قولي الذكر بصوت واضح وهنعدّ كل مرة فوراً');
+        document.getElementById('transcriptBox').classList.remove('hidden');
+      };
+      recognition.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const txt = e.results[i][0].transcript.trim();
+          document.getElementById('transcriptText').textContent = txt;
+          const nt = normAr(txt), now = Date.now();
+          if (now - lastCountTime < 800) continue;
+          const hit = ADHKAR.find(a => a.kw.some(k => nt.includes(normAr(k))));
+          if (hit) { lastCountTime = now; increment(hit.id); }
+        }
+      };
+      recognition.onerror = (e) => {
+        if (e.error === 'not-allowed') { toast('يرجى السماح بالمايكروفون من إعدادات المتصفح'); stopVoice(); }
+      };
+      recognition.onend = () => { if (isListening && voiceMode === 'speech') { try { recognition.start(); } catch (e) {} } };
+      recognition.start();
+    }
+
+    async function startVolume() {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+        src.connect(analyser);
+        const arr = new Uint8Array(analyser.frequencyBinCount);
+        setVoiceUI(true, 'تحدّثي أو قولي أي تسبيحة وهيتم العدّ مع كل نبضة صوت');
+        const loop = () => {
+          if (!isListening || voiceMode !== 'volume') return;
+          analyser.getByteFrequencyData(arr);
+          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          const sens = Number(document.getElementById('sensSlider').value) || 32;
+          if (avg > sens && Date.now() - lastCountTime > 850) { lastCountTime = Date.now(); increment(); }
+          rafId = requestAnimationFrame(loop);
+        };
+        loop();
+      } catch (e) { toast('تعذّر فتح المايكروفون، تأكدي من إذن المتصفح ورابط HTTPS'); stopVoice(); }
+    }
+
+    function stopVoice() {
+      isListening = false;
+      if (recognition) { try { recognition.onend = null; recognition.stop(); } catch (e) {} recognition = null; }
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      setVoiceUI(false, 'اضغطي واسمحي للمتصفح بالمايكروفون لبدء العدّ الصوتي');
+    }
+
+    const pWrap = document.getElementById('petals');
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (11 + Math.random() * 10) + 's';
+      p.style.animationDelay = (-Math.random() * 10) + 's';
+      p.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#f9c5d8"><path d="M12 2C7 5 3 10 5 16c2 5 7 6 7 6s5-1 7-6c2-6-2-11-7-14z"/></svg>';
+      pWrap.appendChild(p);
+    }
+
+    renderCounter();
+  </script>
+</body>
+</html>
